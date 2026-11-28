@@ -37,7 +37,7 @@ jobs:
             python3-dev python3-pip python3-setuptools python3-tk python3-wheel xz-utils file \
             make gcc gcc-multilib g++-multilib libsdl2-dev libmagic1
 
-          pip3 install west
+          pip3 install west "cmake<4"
 
       - name: 🪁 Install Zephyr SDK
         # Fetch the Zephyr SDK from the GitHub Release artifact, unpack it and
