@@ -75,14 +75,18 @@ jobs:
           cp extra/radio-test/boards/$BOARD.overlay nrf/samples/peripheral/radio_test/boards/$BOARD.overlay
           cat extra/radio-test/boards/$BOARD.conf >> nrf/samples/peripheral/radio_test/boards/$BOARD.conf
           west build -b $BOARD --sysbuild nrf/samples/peripheral/radio_test -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -Dmcuboot_EXTRA_CONF_FILE=$(pwd)/extra/mcuboot.conf -Dmcuboot_DTC_OVERLAY_FILE=$(pwd)/extra/mcuboot.overlay
-          mv build/merged.hex build/radio-test-$BOARD-$SDK_VER-$BAUDRATE-mcuboot-$MCUBOOT_BAUDRATE.hex
-          unzip build/dfu_application.zip '*.signed.bin' -d build/dfu
-          mv build/dfu/*.signed.bin build/radio-test-$BOARD-$SDK_VER-$BAUDRATE.bin
+          find build -maxdepth 3 \( -name '*.hex' -o -name '*.bin' -o -name '*.zip' \) | sort
+          mkdir -p out
+          cp build/radio_test/zephyr/zephyr.signed.bin out/radio-test-$BOARD-$SDK_VER-$BAUDRATE.bin || true
+          cp build/merged.hex out/radio-test-$BOARD-$SDK_VER-$BAUDRATE-mcuboot-$MCUBOOT_BAUDRATE.hex || true
+          cp build/dfu_application.zip out/ || true
+          cp build/radio_test/zephyr/zephyr.hex out/radio_test-zephyr.hex || true
+          cp build/mcuboot/zephyr/zephyr.hex out/mcuboot-zephyr.hex || true
+          ls -l out
 
       - name: 📦 Save Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: build-artifacts
           path: |
-            zephyr-workspace/build/*.hex
-            zephyr-workspace/build/*.bin
+            zephyr-workspace/out/*
